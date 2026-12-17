@@ -4480,7 +4480,9 @@ var Importer = (function () {
     var used = cols.filter(function (c) { return c.has > 0; });
     order.forEach(function (s, i) {
       s.no = i + 1; s.age = s.birth && /^\d{4}/.test(s.birth) ? y0 - parseInt(s.birth, 10) : null;
-      var sx = settings['sex:' + (s.nid || ('n:' + C.nameKey(s.name)))]; s.sex = sx === 'F' || sx === 'M' ? sx : '';
+      var sx = settings['sex:' + (s.nid || ('n:' + C.nameKey(s.name)))], nd = String(s.nid || '');
+      /* الجنس تلقائيا من رقم التعريف (16 رقما): الرقم الثاني 0 = ذكر، 1 = أنثى؛ ويمكن تجاوزه يدويا */
+      s.sex = sx === 'F' || sx === 'M' ? sx : (/^\d{16}$/.test(nd) ? (nd.charAt(1) === '1' ? 'F' : nd.charAt(1) === '0' ? 'M' : '') : '');
       var num = 0, den = 0;
       used.forEach(function (c) { var v = s.marks[c.key]; if (v != null) { num += v * c.coef; den += c.coef; } });
       s.overall = den ? r2(num / den) : null;
@@ -4543,7 +4545,7 @@ var Importer = (function () {
       b += sec('احصائيات حسب الجنس (عدد الإناث : ' + m.nF + ' — عدد الذكور : ' + m.nM + ')');
       b += row('بنات فوق المعدل', function (o) { return o.F.ge + '/' + o.F.n; }) + row('ذكور فوق المعدل', function (o) { return o.M.ge + '/' + o.M.n; }) +
            row('نسبة نجاح البنات', function (o) { return P(o.F.pass); }, 'strong') + row('نسبة نجاح الذكور', function (o) { return P(o.M.pass); }, 'strong');
-    } else b += sec('احصائيات حسب الجنس: حدّد جنس التلاميذ من إعدادات المدير لتظهر هنا');
+    } else b += sec('احصائيات حسب الجنس: غير متاحة (رقم التعريف غير مقروء)');
     b += sec('فئات المعدلات مع النسبة المئوية بالنسبة لمختلف المواد');
     CBANDS.forEach(function (bd, i) {
       b += row('عدد التلاميذ ' + bd[0], function (o) { return o.bands[i][0]; }) + row('النسبة', function (o) { return P(o.bands[i][1]); }, 'pc');
@@ -5249,11 +5251,8 @@ var Importer = (function () {
       var cm = AD.cls ? G.councilModel(AD.ents, AD.cls, AD.term, S, AD.settings) : null;
       if (cm) {
         h += '<button class="nk-btn btn-block" style="margin-bottom:10px" data-nk="asheet" data-k="council">' + icon('print') + ' محضر النتائج الفصلية ومحضر مجلس القسم (للطباعة)</button>' +
-          '<div class="nk-card muted small">المواد المحتسبة: ' + cm.used.map(function (c) { return esc(c.name); }).join('، ') + ' · ' + cm.N + ' تلميذ. تظهر المواد التي أرسل أساتذتها دفاترهم.' + (cm.hasSex ? '' : '<br>لإظهار إحصاءات الجنس حدّد جنس التلاميذ أدناه.') + '</div>' +
-          '<div class="nk-card"><b>جنس التلاميذ (لإحصاءات الإناث/الذكور)</b><div style="display:flex;gap:6px;margin:6px 0"><button class="nk-btn nk-btn-soft" data-nk="sexall" data-v="F">الكل إناث</button><button class="nk-btn nk-btn-soft" data-nk="sexall" data-v="M">الكل ذكور</button></div>' +
-          '<div style="max-height:320px;overflow:auto">' + cm.students.map(function (s) {
-            return '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span class="small">' + esc(s.name) + '</span><select class="input" style="width:92px;min-height:34px;padding:2px 6px" data-nkset="sex:' + esc(s.nid || ('n:' + C.nameKey(s.name))) + '"><option value="">—</option><option value="F"' + (s.sex === 'F' ? ' selected' : '') + '>أنثى</option><option value="M"' + (s.sex === 'M' ? ' selected' : '') + '>ذكر</option></select></label>'; }).join('') + '</div>' +
-          '<button class="nk-btn btn-block" style="margin-top:8px" data-nk="asave">حفظ</button></div>';
+          '<div class="nk-card muted small">المواد المحتسبة: ' + cm.used.map(function (c) { return esc(c.name); }).join('، ') + ' · ' + cm.N + ' تلميذ. تظهر المواد التي أرسل أساتذتها دفاترهم.' + (cm.hasSex ? '<br>إحصاءات الإناث والذكور تُستخرج تلقائيا من رقم التعريف.' : '') + '</div>' +
+          '';
       }
     } else if (AD.tab === 'compare') {
       h += sel;
