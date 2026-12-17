@@ -1,5 +1,5 @@
-/* دفتر الغيابات — يفتح فورا حتى مع إنترنت ضعيف. نسخة: aca709afdf */
-var CACHE = 'daftar-aca709afdf';
+/* دفتر الغيابات — يفتح فورا حتى مع إنترنت ضعيف. نسخة: 3173cbf2ab */
+var CACHE = 'daftar-3173cbf2ab';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './fonts/tajawal-arabic-400-normal.woff2', './fonts/tajawal-arabic-700-normal.woff2', './fonts/tajawal-arabic-800-normal.woff2', './fonts/tajawal-latin-400-normal.woff2'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

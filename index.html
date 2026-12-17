@@ -1613,7 +1613,7 @@ var App = (function () {
       nav = [['admin', 'home', 'المتابعة', 'dash'], ['admin/teachers', 'users', 'الأساتذة', 'teachers'], ['admin/schedule', 'calendar', 'التوقيت', 'schedule'],
              ['admin/students', 'student', 'التلاميذ', 'students'], ['admin/print', 'print', 'الطباعة', 'print'], ['admin/nuktah', 'book', 'نقطة', 'nuktah']];
     } else if (u) {
-      nav = [['teacher', 'clock', 'حصص اليوم', 'today'], ['teacher', 'calendar', 'جدولي', 'week', 'week'], ['nuktah', 'book', 'نقطة', 'nuktah'], ['account', 'user', 'حسابي', 'account']];
+      nav = [['teacher', 'clock', 'حصص اليوم', 'today'], ['teacher', 'calendar', 'جدولي', 'week', 'week'], ['nuktah', 'book', 'نقطة', 'nuktah'], ['nuktah/exam', 'pen', 'اختبارات', 'exam'], ['account', 'user', 'حسابي', 'account']];
     }
     var navHtml = nav ? '<nav class="bottomnav">' + nav.map(function (n) {
       return '<a data-go="' + n[0] + '"' + (n[4] ? ' data-anchor="' + n[4] + '"' : '') + ' class="' + (o.active === n[3] ? 'is-active' : '') + '">' + icon(n[1]) + '<span>' + n[2] + '</span></a>';
@@ -5153,7 +5153,7 @@ var Importer = (function () {
   }
   function exDraw(ctx) {
     var d = EX.ctx || {}, h = '<div class="nk-wrap"><style>@page{size:A4 portrait;margin:12mm}</style>' + exForm(d) + '<div id="exOut">' + (EX.res ? exResult(d.school, d.directorate, d.year) : '') + '</div></div>';
-    A.show('توليد الاختبارات', h, { active: 'nuktah', back: 'nuktah' });
+    A.show('توليد الاختبارات', h, { active: 'exam', back: 'nuktah' });
     exFilesDraw();
   }
   A.route('nuktah/exam', function (ctx) {
